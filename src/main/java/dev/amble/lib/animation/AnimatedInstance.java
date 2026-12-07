@@ -12,16 +12,34 @@ public interface AnimatedInstance extends BedrockModelProvider, EffectProvider {
 	AnimationState getAnimationState();
 
 	default void playAnimation(BedrockAnimationReference animation) {
-		getAnimationState().start(this.getAge());
+		if (this.getWorld() != null && this.getWorld().isClient()) {
+			this.getAnimationState().start(this.getAge());
+			AnimationTracker.playLocal(this, animation);
+			return;
+		}
+
 		AnimationTracker.getInstance().add(this.getUuid(), animation);
+	}
+
+	default void stopAnimation() {
+		if (this.getWorld() != null && this.getWorld().isClient()) {
+			AnimationTracker.getInstance(this.getWorld()).removeLocal(this);
+			return;
+		}
+
+		AnimationTracker.getInstance().remove(this);
 	}
 
 	@Nullable
 	default BedrockAnimationReference getCurrentAnimation() {
-		return AnimationTracker.getInstance().get(this);
+		return AnimationTracker.getInstance(this.getWorld()).get(this);
 	}
 
 	default boolean isAnimationDirty() {
-		return AnimationTracker.getInstance().isDirty(this);
+		return AnimationTracker.getInstance(this.getWorld()).isDirty(this);
+	}
+
+	default long getAnimationElapsedTicks() {
+		return AnimationTracker.getInstance(this.getWorld()).getElapsedTicks(this);
 	}
 }

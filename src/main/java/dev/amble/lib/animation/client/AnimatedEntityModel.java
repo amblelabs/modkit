@@ -41,23 +41,21 @@ public interface AnimatedEntityModel {
 		BedrockAnimation animation = reference.get().orElse(null);
 		if (animation == null) {
 			AmbleKit.LOGGER.error("Got unknown animation reference: {}", reference.id());
-			AnimationTracker.getInstance().removeLocal(entity);
+			AnimationTracker.getInstance(entity.getWorld()).removeLocal(entity);
 			return;
 		}
 
 		AnimationState state = entity.getAnimationState();
 
-		if (entity.isAnimationDirty()) {
-			state.stop();
-			state.startIfNotRunning(entity.getAge());
+		if (entity.isAnimationDirty() || !state.isRunning()) {
+			state.start((int) (entity.getAge() - entity.getAnimationElapsedTicks()));
+			state.update(progress, 1.0F);
 		}
 
 		if (animation.isFinished(state)) {
-			AnimationTracker.getInstance().removeLocal(entity);
+			AnimationTracker.getInstance(entity.getWorld()).removeLocal(entity);
 			return;
 		}
-
-		state.startIfNotRunning(entity.getAge());
 
 		animation.apply(this.getPart(), state, progress, 1.0F, entity);
 	}
