@@ -59,6 +59,12 @@ dependencies {
     modImplementation "dev.su5ed.sinytra.fabric-api:fabric-api:${project.fabric_version}"
 
     include(implementation "net.objecthunter:exp4j:0.4.8")
+
+    compileOnly 'org.projectlombok:lombok:1.18.32'
+    annotationProcessor 'org.projectlombok:lombok:1.18.32'
+
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.5"))
+    implementation(include("io.github.llamalad7:mixinextras-forge:0.5.5"))
 }
 
 processResources {
