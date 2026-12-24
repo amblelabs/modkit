@@ -36,6 +36,10 @@ public class BedrockEntityModel<T extends Entity & AnimatedEntity> extends Entit
 		this.applyAnimation(instance, animationProgress);
 	}
 
+	public void method_2828(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
+    this.render(matrices, vertices, light, overlay, red, green, blue, alpha);
+	}
+
 	@Override
 	public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
 		this.getPart().render(matrices, vertices, light, overlay, red, green, blue, alpha);

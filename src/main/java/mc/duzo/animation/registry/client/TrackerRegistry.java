@@ -12,7 +12,7 @@ import mc.duzo.animation.generic.AnimationTracker;
 import mc.duzo.animation.player.PlayerAnimationTracker;
 
 public class TrackerRegistry {
-    public static final SimpleRegistry<AnimationTracker> REGISTRY = FabricRegistryBuilder.createSimple(RegistryKey.<AnimationTracker>ofRegistry(new Identifier(DuzoAnimationMod.MOD_ID, "tracker"))).buildAndRegister();
+    public static final SimpleRegistry<AnimationTracker> REGISTRY = FabricRegistryBuilder.createSimple(RegistryKey.<AnimationTracker>ofRegistry(new Identifier( DuzoAnimationMod.MOD_ID, "tracker"))).buildAndRegister();
 
     public static <T extends AnimationTracker> T register(T entry) {
         return Registry.register(REGISTRY, entry.id(), entry);

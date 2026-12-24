@@ -15,7 +15,7 @@ import mc.duzo.animation.generic.AnimationHolder;
 public class AnimationRegistry<H extends AnimationHolder, T extends Supplier<H>> {
     private static AnimationRegistry INSTANCE;
 
-    public final SimpleRegistry<T> REGISTRY = FabricRegistryBuilder.createSimple(RegistryKey.<T>ofRegistry(new Identifier(DuzoAnimationMod.MOD_ID, "animations"))).buildAndRegister();
+    public final SimpleRegistry<T> REGISTRY = FabricRegistryBuilder.createSimple(RegistryKey.<T>ofRegistry(new Identifier( DuzoAnimationMod.MOD_ID, "animations"))).buildAndRegister();
 
     public T register(T entry) {
         return Registry.register(REGISTRY, entry.get().id(), entry);

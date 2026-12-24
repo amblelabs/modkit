@@ -10,7 +10,7 @@ import mc.duzo.animation.registry.client.TrackerRegistry;
 public class PlayerAnimationTracker extends AnimationTracker<PlayerAnimationHolder> {
 
     public PlayerAnimationTracker() {
-        super(new Identifier(DuzoAnimationMod.MOD_ID, "player"));
+        super(new Identifier( DuzoAnimationMod.MOD_ID, "player"));
     }
 
     public static PlayerAnimationTracker getInstance() {

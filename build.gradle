@@ -28,14 +28,11 @@ loom {
 
     runs {
         // This adds a new gradle task that runs the datagen API
-        datagen {
-            inherit server
-            name "Data Generation"
-            vmArg "-Dfabric-api.datagen"
-            vmArg "-Dfabric-api.datagen.output-dir=${file("src/main/generated")}"
-            vmArg "-Dfabric-api.datagen.modid=${project.mod_id}"
-
-            runDir "build/datagen"
+        data {
+            data()
+            programArgs "--all", "--mod", project.mod_id
+            programArgs "--output", file("src/generated").absolutePath
+            programArgs "--existing", file("src/main/resources").absolutePath
         }
     }
 }
@@ -60,8 +57,10 @@ dependencies {
 
     include(implementation "net.objecthunter:exp4j:0.4.8")
 
-    compileOnly 'org.projectlombok:lombok:1.18.32'
-    annotationProcessor 'org.projectlombok:lombok:1.18.32'
+    compileOnly 'org.projectlombok:lombok:1.18.34'
+	annotationProcessor 'org.projectlombok:lombok:1.18.34'
+	testCompileOnly 'org.projectlombok:lombok:1.18.34'
+	testAnnotationProcessor 'org.projectlombok:lombok:1.18.34'
 
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.5"))
     implementation(include("io.github.llamalad7:mixinextras-forge:0.5.5"))

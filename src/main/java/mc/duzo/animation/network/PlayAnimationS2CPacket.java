@@ -19,10 +19,10 @@ import mc.duzo.animation.registry.AnimationRegistry;
 import mc.duzo.animation.registry.client.TrackerRegistry;
 
 public record PlayAnimationS2CPacket(UUID player, Identifier tracker, Identifier animation) implements FabricPacket {
-    public static final PacketType<PlayAnimationS2CPacket> TYPE = PacketType.create(new Identifier(DuzoAnimationMod.MOD_ID, "play_animation"), PlayAnimationS2CPacket::new);
+    public static final PacketType<PlayAnimationS2CPacket> TYPE = PacketType.create(new Identifier( DuzoAnimationMod.MOD_ID, "play_animation"), PlayAnimationS2CPacket::new);
 
     public PlayAnimationS2CPacket(PacketByteBuf buf) {
-        this(buf.readUuid(), new Identifier(buf.readString()), new Identifier(buf.readString()));
+        this(buf.readUuid(), new Identifier( buf.readString()), new Identifier( buf.readString()));
     }
     public PlayAnimationS2CPacket(ServerPlayerEntity player, AnimationTracker tracker, AnimationHolder animation) {
         this(player.getUuid(), tracker.id(), animation.id());

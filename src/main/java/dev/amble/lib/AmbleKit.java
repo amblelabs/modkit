@@ -1,28 +1,45 @@
 package dev.amble.lib;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import dev.amble.lib.animation.AnimationTracker;
 import dev.amble.lib.client.AmbleKitClient;
+import dev.amble.lib.command.PlayAnimationCommand;
+import dev.amble.lib.command.SetSkinCommand;
+import dev.amble.lib.register.AmbleRegistries;
+import dev.amble.lib.skin.SkinTracker;
+import dev.amble.lib.util.ServerLifecycleHooks;
+import dev.amble.plushies.Plushies;
+import dev.amble.plushies.client.PlushiesClient;
 import dev.drtheo.scheduler.SchedulerMod;
 import mc.duzo.animation.DuzoAnimationMod;
+import net.minecraft.util.Identifier;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.eventbus.api.IEventBus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import net.minecraft.util.Identifier;
-import net.minecraftforge.fml.common.Mod;
-
-import dev.amble.lib.register.AmbleRegistries;
-import dev.amble.lib.util.ServerLifecycleHooks;
 
 @Mod(AmbleKit.MOD_ID)
 public class AmbleKit {
     public static final String MOD_ID = "amblekit";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public static final Gson GSON = new GsonBuilder().create();
 
     public AmbleKit() {
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::onClientSetup);
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::onCommonSetup);
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        Plushies.register(modBus);
+        if (FMLEnvironment.dist.isClient()) {
+            PlushiesClient.register(modBus);
+            AmbleKitClient.register(modBus);
+        }
+        modBus.addListener(this::onCommonSetup);
+        MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
     }
 
     public void onInitialize() {
@@ -31,18 +48,17 @@ public class AmbleKit {
 
         AmbleRegistries.getInstance();
         ServerLifecycleHooks.init();
-    }
-
-    private void onClientSetup(FMLClientSetupEvent event) {
-        Runnable e = () -> {
-            new AmbleKitClient().onInitializeClient();
-        };
-
-        e.run();
+        SkinTracker.init();
+        AnimationTracker.init();
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event) {
         this.onInitialize();
+    }
+
+    private void onRegisterCommands(RegisterCommandsEvent event) {
+        SetSkinCommand.register(event.getDispatcher());
+        PlayAnimationCommand.register(event.getDispatcher());
     }
 
     public static Identifier id(String path) {
