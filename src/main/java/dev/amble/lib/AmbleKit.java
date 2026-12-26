@@ -14,6 +14,11 @@ import dev.amble.plushies.client.PlushiesClient;
 import dev.drtheo.scheduler.SchedulerMod;
 import mc.duzo.animation.DuzoAnimationMod;
 import net.minecraft.util.Identifier;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -38,6 +43,7 @@ public class AmbleKit {
             PlushiesClient.register(modBus);
             AmbleKitClient.register(modBus);
         }
+        modBus.addListener(EventPriority.LOWEST, AmbleKit::onEntityAttributeModification);
         modBus.addListener(this::onCommonSetup);
         MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
     }
@@ -63,5 +69,22 @@ public class AmbleKit {
 
     public static Identifier id(String path) {
         return new Identifier(MOD_ID, path);
+    }
+
+    private static void onEntityAttributeModification(EntityAttributeModificationEvent event) {
+        for (EntityType<? extends LivingEntity> type : event.getTypes()) {
+            if (!event.has(type, ForgeMod.ENTITY_GRAVITY.get())) {
+                event.add(type, ForgeMod.ENTITY_GRAVITY.get());
+            }
+            if (!event.has(type, ForgeMod.SWIM_SPEED.get())) {
+                event.add(type, ForgeMod.SWIM_SPEED.get());
+            }
+            if (!event.has(type, ForgeMod.NAMETAG_DISTANCE.get())) {
+                event.add(type, ForgeMod.NAMETAG_DISTANCE.get());
+            }
+            if (!event.has(type, ForgeMod.STEP_HEIGHT_ADDITION.get())) {
+                event.add(type, ForgeMod.STEP_HEIGHT_ADDITION.get());
+            }
+        }
     }
 }
