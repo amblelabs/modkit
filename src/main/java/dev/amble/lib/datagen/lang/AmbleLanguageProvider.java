@@ -1,7 +1,9 @@
 package dev.amble.lib.datagen.lang;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
@@ -10,6 +12,7 @@ import net.minecraft.block.Block;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.text.TranslatableTextContent;
 
 import dev.amble.lib.container.RegistryContainer;
@@ -24,27 +27,28 @@ public class AmbleLanguageProvider extends FabricLanguageProvider {
     protected HashMap<String, String> translations = new HashMap<>();
     public LanguageType language;
 
-    public AmbleLanguageProvider(FabricDataOutput output, LanguageType language) {
-        super(output, language.name().toLowerCase());
+    public AmbleLanguageProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup, LanguageType language) {
+        super(output, language.name().toLowerCase(Locale.ROOT), registryLookup);
         this.output = output;
         this.language = language;
         this.modid = output.getModId();
     }
 
     @Override
-    public void generateTranslations(TranslationBuilder builder) {
+    public void generateTranslations(RegistryWrapper.WrapperLookup registryLookup, TranslationBuilder builder) {
         for (String key : translations.keySet()) {
             builder.add(key, translations.get(key));
         }
 
+        String code = language.name().toLowerCase(Locale.ROOT);
+
         output.getModContainer()
-                .findPath("assets/" + modid + "/lang/" + language.name().toLowerCase() + ".existing.json")
+                .findPath("assets/" + modid + "/lang/" + code + ".existing.json")
                 .ifPresent(existingFilePath -> {
                     try {
                         builder.add(existingFilePath);
                     } catch (Exception e) {
-                        LOGGER.warn("Failed to add existing language file! ({}) | ", language.name().toLowerCase(),
-                                e);
+                        LOGGER.warn("Failed to add existing language file! ({}) | ", code, e);
                     }
                 });
     }

@@ -53,7 +53,7 @@ public class GiftBoxBlock extends Block implements BlockEntityProvider {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         Block[] blocks = PlushieBlocks.getAllMarketablePlushies();
         int randomBlock = world.getRandom().nextBetween(0, blocks.length - 1);
         ItemStack stack = new ItemStack(blocks[randomBlock]);

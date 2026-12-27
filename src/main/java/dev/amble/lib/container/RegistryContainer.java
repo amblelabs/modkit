@@ -55,7 +55,7 @@ public interface RegistryContainer<T> {
                 if (field.isAnnotationPresent(AssignedName.class))
                     name = field.getAnnotation(AssignedName.class).value();
 
-                Identifier id = new Identifier(namespace, name);
+                Identifier id = Identifier.of(namespace, name);
 
                 // Only register the value when it isn't already present in the target
                 // registry. Some external APIs (e.g. TerraformersMC's boat API) register

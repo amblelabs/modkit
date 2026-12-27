@@ -41,7 +41,7 @@ public class PlushieBlocks extends BlockContainer {
         for (String name : DEVS) {
             ABlockSettings settings = new ABlockSettings();
             Block block = new MarketablePlushieBlock(settings, name);
-            Identifier id = new Identifier(namespace, name + "_marketable_plushie");
+            Identifier id = Identifier.of(namespace, name + "_marketable_plushie");
 
             Registry.register(Registries.BLOCK, id, block);
 

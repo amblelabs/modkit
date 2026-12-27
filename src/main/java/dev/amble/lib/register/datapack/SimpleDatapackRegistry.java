@@ -1,18 +1,22 @@
 package dev.amble.lib.register.datapack;
 
 import java.io.InputStream;
+import java.util.List;
 import java.util.function.Function;
 
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -23,28 +27,28 @@ import dev.amble.lib.api.Identifiable;
 import dev.amble.lib.util.ServerLifecycleHooks;
 
 public abstract class SimpleDatapackRegistry<T extends Identifiable> extends DatapackRegistry<T>
-        implements
-            SimpleSynchronousResourceReloadListener {
+        implements SimpleSynchronousResourceReloadListener {
 
     private final Function<InputStream, T> deserializer;
     private final Codec<T> codec;
     protected final Identifier packet;
     private final Identifier name;
     private final boolean sync;
+    private final CustomPayload.Id<SyncPayload<T>> payloadId;
 
     public SimpleDatapackRegistry(Function<InputStream, T> deserializer, Codec<T> codec, Identifier packet,
-            Identifier name, boolean sync) {
+                                  Identifier name, boolean sync) {
         this.deserializer = deserializer;
         this.codec = codec;
         this.packet = packet;
         this.name = name;
         this.sync = sync;
+        this.payloadId = new CustomPayload.Id<>(packet);
     }
 
     protected SimpleDatapackRegistry(Function<InputStream, T> deserializer, Codec<T> codec, String packet, String name,
-            boolean sync, String modid) {
-        this(deserializer, codec, new Identifier(modid, "sync_" + packet), new Identifier(modid, name),
-                sync);
+                                     boolean sync, String modid) {
+        this(deserializer, codec, Identifier.of(modid, "sync_" + packet), Identifier.of(modid, name), sync);
     }
 
     protected SimpleDatapackRegistry(Function<InputStream, T> deserializer, Codec<T> codec, String name, boolean sync, String modid) {
@@ -63,20 +67,8 @@ public abstract class SimpleDatapackRegistry<T extends Identifiable> extends Dat
         if (!this.sync)
             return;
 
-        ClientPlayNetworking.registerGlobalReceiver(this.packet, (client, handler, buf, responseSender) -> {
-            PacketByteBuf copy = new PacketByteBuf(buf.copy());
-            client.execute(() -> {
-                try {
-                    // skip if we've since disconnected/reconnected so stale server data
-                    // can't repopulate the registry after the fact
-                    if (client.getNetworkHandler() != handler)
-                        return;
-                    this.readFromServer(copy);
-                } finally {
-                    copy.release();
-                }
-            });
-        });
+        ClientPlayNetworking.registerGlobalReceiver(this.payloadId,
+                (payload, context) -> this.readFromServer(payload.values()));
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             this.clearCache();
@@ -96,6 +88,11 @@ public abstract class SimpleDatapackRegistry<T extends Identifiable> extends Dat
         if (!this.sync)
             return;
 
+        PacketCodec<RegistryByteBuf, SyncPayload<T>> payloadCodec = PacketCodecs.registryCodec(this.codec)
+                .collect(PacketCodecs.toList())
+                .xmap(values -> new SyncPayload<>(this.payloadId, values), SyncPayload::values);
+        PayloadTypeRegistry.playS2C().register(this.payloadId, payloadCodec);
+
         ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> this.syncToClient(player));
     }
 
@@ -112,30 +109,18 @@ public abstract class SimpleDatapackRegistry<T extends Identifiable> extends Dat
         if (!this.sync)
             return;
 
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeInt(REGISTRY.size());
-
-        for (T schema : REGISTRY.values()) {
-            buf.encodeAsJson(this.codec, schema);
-        }
-
-        ServerPlayNetworking.send(player, this.packet, buf);
+        ServerPlayNetworking.send(player, new SyncPayload<>(this.payloadId, List.copyOf(REGISTRY.values())));
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
+    public void readFromServer(List<T> values) {
         if (!this.sync)
             return;
 
         this.clearCache();
         this.defaults();
-        int size = buf.readInt();
+        values.forEach(this::register);
 
-        for (int i = 0; i < size; i++) {
-            this.register(buf.decodeAsJson(this.codec));
-        }
-
-        AmbleKit.LOGGER.info("Read {} {} from server", size, this.name);
+        AmbleKit.LOGGER.info("Read {} {} from server", values.size(), this.name);
     }
 
     protected abstract void defaults();
@@ -146,7 +131,7 @@ public abstract class SimpleDatapackRegistry<T extends Identifiable> extends Dat
 
     @Override
     public Identifier getFabricId() {
-        return SimpleDatapackRegistry.this.name;
+        return this.name;
     }
 
     @Override
@@ -159,18 +144,23 @@ public abstract class SimpleDatapackRegistry<T extends Identifiable> extends Dat
             try (InputStream stream = manager.getResource(id).get().getInputStream()) {
                 T created = this.read(stream);
 
-                if (created == null) {
-                    stream.close();
+                if (created == null)
                     continue;
-                }
 
                 this.register(created);
-                AmbleKit.LOGGER.info("Loaded datapack {} {}", this.name, created.id().toString());
+                AmbleKit.LOGGER.info("Loaded datapack {} {}", this.name, created.id());
             } catch (Exception e) {
-                AmbleKit.LOGGER.error("Error occurred while loading resource json {}", id.toString(), e);
+                AmbleKit.LOGGER.error("Error occurred while loading resource json {}", id, e);
             }
         }
 
         this.syncToEveryone();
+    }
+
+    public record SyncPayload<T>(CustomPayload.Id<SyncPayload<T>> payloadId, List<T> values) implements CustomPayload {
+        @Override
+        public CustomPayload.Id<? extends CustomPayload> getId() {
+            return this.payloadId;
+        }
     }
 }

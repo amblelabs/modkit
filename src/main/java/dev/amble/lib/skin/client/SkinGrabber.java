@@ -38,7 +38,7 @@ public class SkinGrabber {
     public static final SkinGrabber INSTANCE = new SkinGrabber();
 	public static final String DEFAULT_DIR = "./" + AmbleKit.MOD_ID + "/";
     public static final String SKIN_DIR = DEFAULT_DIR + "/skins/";
-    private static final Identifier MISSING = new Identifier(AmbleKit.MOD_ID, "textures/skins/error.png");
+    private static final Identifier MISSING = Identifier.of(AmbleKit.MOD_ID, "textures/skins/error.png");
     private static final String USER_AGENT = AmbleKit.MOD_ID + "/1.0";
 
     private final ConcurrentHashMap<String, Identifier> downloads;
@@ -62,7 +62,7 @@ public class SkinGrabber {
         if (MinecraftClient.getInstance().player == null) {
             return MISSING;
         }
-        return DefaultSkinHelper.getTexture(MinecraftClient.getInstance().player.getUuid());
+        return DefaultSkinHelper.getSkinTextures(MinecraftClient.getInstance().player.getUuid()).texture();
     }
 
 	public static boolean isMissingTexture(Identifier id) {

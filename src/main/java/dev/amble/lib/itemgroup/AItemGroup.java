@@ -36,7 +36,7 @@ public class AItemGroup extends ItemGroup {
         private boolean renderName = true;
         private boolean special = false;
         private Type type = Type.CATEGORY;
-        private String texture = "items.png";
+        private Identifier texture = Identifier.ofVanilla("textures/gui/container/creative_inventory/tab_items.png");
 
         private final Identifier id;
 
@@ -79,7 +79,7 @@ public class AItemGroup extends ItemGroup {
             return this;
         }
 
-        public Builder texture(String texture) {
+        public Builder texture(Identifier texture) {
             this.texture = texture;
             return this;
         }

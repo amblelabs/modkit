@@ -8,12 +8,14 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.RotationAxis;
 
 import java.util.List;
 
 public class BedrockEntityModel<T extends Entity & AnimatedEntity> extends EntityModel<T> implements AnimatedEntityModel {
 	private final BedrockModel model;
+
 	private final ModelPart root;
 	private final int textureWidth;
 	private final int textureHeight;
@@ -37,8 +39,8 @@ public class BedrockEntityModel<T extends Entity & AnimatedEntity> extends Entit
 	}
 
 	@Override
-	public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
-		this.getPart().render(matrices, vertices, light, overlay, red, green, blue, alpha);
+	public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+		this.getPart().render(matrices, vertices, light, overlay, color);
 
 		List<BedrockModel.PerFaceCube> deferred = model.deferredPerFaceCubes();
 		if (deferred.isEmpty()) return;
@@ -53,7 +55,10 @@ public class BedrockEntityModel<T extends Entity & AnimatedEntity> extends Entit
 				vertices,
 				light,
 				overlay,
-				red, green, blue, alpha,
+				ColorHelper.Argb.getRed(color) / 255f,
+				ColorHelper.Argb.getGreen(color) / 255f,
+				ColorHelper.Argb.getBlue(color) / 255f,
+				ColorHelper.Argb.getAlpha(color) / 255f,
 				this.textureWidth,
 				this.textureHeight
 		);

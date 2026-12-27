@@ -43,7 +43,7 @@ public class PlayAnimationCommand {
 
 		animated.playAnimation(BedrockAnimationReference.parse(animationId));
 
-		String name = target.getEntityName();
+		String name = target.getNameForScoreboard();
 		context.getSource().sendFeedback(() -> Text.literal("Playing animation "+ animationId +" on "+ name), true);
 		return 1;
 	}

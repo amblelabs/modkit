@@ -24,7 +24,7 @@ public class WorldRendererMixin {
 	private BufferBuilderStorage bufferBuilders;
 
 	@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/WorldRenderer;checkEmpty(Lnet/minecraft/client/util/math/MatrixStack;)V", ordinal = 0))
-	public void render(MatrixStack matrices, float tickDelta, long limitTime, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer, LightmapTextureManager lightmapTextureManager, Matrix4f projectionMatrix, CallbackInfo ci) {
+	public void render(RenderTickCounter tickCounter, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer, LightmapTextureManager lightmapTextureManager, Matrix4f matrix4f, Matrix4f matrix4f2, CallbackInfo ci) {
 		if (!(camera.getFocusedEntity() instanceof AnimatedEntity animated)) return;
 
 		BedrockAnimation anim = BedrockAnimation.getFor(animated);
@@ -52,13 +52,10 @@ public class WorldRendererMixin {
 		VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
 		BedrockAnimation.IS_RENDERING_PLAYER = true;
 		BedrockAnimation.IS_RENDERING_HEAD = thirdPerson && hasCamera && !isNear;
-		this.renderEntity(camera.getFocusedEntity(), d, e, f, tickDelta, matrices, immediate);
+		this.renderEntity(camera.getFocusedEntity(), d, e, f, tickCounter.getTickDelta(true), new MatrixStack(), immediate);
 		BedrockAnimation.IS_RENDERING_PLAYER = false;
 	}
 
 	@Shadow
-	private void renderEntity(Entity entity, double cameraX, double cameraY, double cameraZ, float tickDelta,
-	                          MatrixStack matrices, VertexConsumerProvider vertexConsumers) {
-
-	}
+	private void renderEntity(Entity entity, double cameraX, double cameraY, double cameraZ, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers) {}
 }

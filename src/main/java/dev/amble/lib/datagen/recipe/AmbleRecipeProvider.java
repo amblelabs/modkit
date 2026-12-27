@@ -6,12 +6,13 @@ import net.minecraft.block.Block;
 import net.minecraft.data.server.recipe.*;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.recipe.book.RecipeCategory;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.concurrent.CompletableFuture;
 
 public class AmbleRecipeProvider extends FabricRecipeProvider {
 
@@ -20,33 +21,25 @@ public class AmbleRecipeProvider extends FabricRecipeProvider {
     private final HashMap<SmithingTransformRecipeJsonBuilder, Identifier> smithingTransformRecipes = new HashMap<>();
     private final HashMap<ShapelessRecipeJsonBuilder, Identifier> shapelessRecipesWithNameHashMap = new HashMap<>();
     private final HashMap<ShapedRecipeJsonBuilder, Identifier> shapedRecipesWithNameHashMap = new HashMap<>();
-    private final HashMap<SingleItemRecipeJsonBuilder, Identifier> stonecutting = new HashMap<>();
+    private final HashMap<StonecuttingRecipeJsonBuilder, Identifier> stonecutting = new HashMap<>();
     private final List<CookingRecipeJsonBuilder> blasting = new ArrayList<>();
 
-    public AmbleRecipeProvider(FabricDataOutput output) {
-        super(output);
+    public AmbleRecipeProvider(FabricDataOutput output,
+                               CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
+        super(output, registryLookup);
     }
 
     @Override
-    public void generate(Consumer<RecipeJsonProvider> exporter) {
-        for (ShapelessRecipeJsonBuilder shapelessRecipeJsonBuilder : shapelessRecipes) {
-            shapelessRecipeJsonBuilder.offerTo(exporter);
-        }
-
-        for (ShapedRecipeJsonBuilder shapedRecipeJsonBuilder : shapedRecipes) {
-            shapedRecipeJsonBuilder.offerTo(exporter);
-        }
+    public void generate(RecipeExporter exporter) {
+        shapelessRecipes.forEach(builder -> builder.offerTo(exporter));
+        shapedRecipes.forEach(builder -> builder.offerTo(exporter));
 
         shapelessRecipesWithNameHashMap.forEach((builder, id) -> builder.offerTo(exporter, id));
-
-        smithingTransformRecipes.forEach((smithingTransformRecipeJsonBuilder, identifier) -> smithingTransformRecipeJsonBuilder.offerTo(exporter, identifier));
+        smithingTransformRecipes.forEach((builder, id) -> builder.offerTo(exporter, id));
         shapedRecipesWithNameHashMap.forEach((builder, id) -> builder.offerTo(exporter, id));
+        stonecutting.forEach((builder, id) -> builder.offerTo(exporter, id));
 
-        stonecutting.forEach((stonecuttingRecipeJsonBuilder, identifier) -> stonecuttingRecipeJsonBuilder.offerTo(exporter, identifier));
-
-        for (CookingRecipeJsonBuilder cookingRecipeJsonBuilder : blasting) {
-            cookingRecipeJsonBuilder.offerTo(exporter);
-        }
+        blasting.forEach(builder -> builder.offerTo(exporter));
     }
 
     public void addShapelessRecipe(ShapelessRecipeJsonBuilder builder) {
@@ -76,7 +69,9 @@ public class AmbleRecipeProvider extends FabricRecipeProvider {
     public void addStonecutting(Block in, Block out, int count) {
         Identifier id = getStonecuttingIdentifier(in, out);
 
-        stonecutting.put(SingleItemRecipeJsonBuilder.createStonecutting(Ingredient.ofItems(in), RecipeCategory.BUILDING_BLOCKS, out, count).criterion("has_block", VanillaRecipeProvider.conditionsFromItem(in)), id);
+        stonecutting.put(StonecuttingRecipeJsonBuilder
+                .createStonecutting(Ingredient.ofItems(in), RecipeCategory.BUILDING_BLOCKS, out, count)
+                .criterion("has_block", RecipeProvider.conditionsFromItem(in)), id);
     }
 
     public void addStonecutting(Block in, Block out) {
@@ -84,7 +79,8 @@ public class AmbleRecipeProvider extends FabricRecipeProvider {
     }
 
     private Identifier getStonecuttingIdentifier(Block in, Block out) {
-        return new Identifier(this.output.getModId(), fixupBlockKey(in.getTranslationKey()) + "_to_" + fixupBlockKey(out.getTranslationKey()) + "_stonecutting");
+        return Identifier.of(this.output.getModId(),
+                fixupBlockKey(in.getTranslationKey()) + "_to_" + fixupBlockKey(out.getTranslationKey()) + "_stonecutting");
     }
 
     private String fixupBlockKey(String key) {
@@ -97,4 +93,3 @@ public class AmbleRecipeProvider extends FabricRecipeProvider {
         }
     }
 }
-

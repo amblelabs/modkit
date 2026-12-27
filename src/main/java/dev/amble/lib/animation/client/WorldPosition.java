@@ -78,13 +78,11 @@ public class WorldPosition {
 	}
 
 	public WorldPosition update(BedrockAnimation anim, String boneName, float progress, EffectProvider target, ModelPart root) {
-		float tickDelta = MinecraftClient.getInstance().getTickDelta();
+		float tickDelta = MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false);
 
 		this.area = target.getWorld();
 
-		this.setPos(
-			target.getEffectPosition(tickDelta)
-		);
+		this.setPos(target.getEffectPosition(tickDelta));
 
 		Vec3d position = anim.boneTimelines.containsKey(boneName) ? anim.boneTimelines.get(boneName).position().resolve(progress) : Vec3d.ZERO;
 		Vec3d animRotation = anim.boneTimelines.containsKey(boneName) ? anim.boneTimelines.get(boneName).rotation().resolve(progress) : Vec3d.ZERO;

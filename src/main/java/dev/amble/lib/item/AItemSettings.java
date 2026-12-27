@@ -2,9 +2,10 @@ package dev.amble.lib.item;
 
 import net.fabricmc.fabric.api.item.v1.CustomDamageHandler;
 import net.fabricmc.fabric.api.item.v1.EquipmentSlotProvider;
-import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 
-import net.minecraft.item.FoodComponent;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.type.AttributeModifiersComponent;
+import net.minecraft.component.type.FoodComponent;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.registry.Registries;
@@ -12,7 +13,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.resource.featuretoggle.FeatureFlag;
 import net.minecraft.util.Rarity;
 
-public class AItemSettings extends FabricItemSettings {
+public class AItemSettings extends Item.Settings {
 
     private ItemGroup group;
 
@@ -20,6 +21,7 @@ public class AItemSettings extends FabricItemSettings {
         this.group = group;
         return this;
     }
+
     public AItemSettings group(RegistryKey<ItemGroup> group) {
         this.group = Registries.ITEM_GROUP.get(group);
         return this;
@@ -46,11 +48,6 @@ public class AItemSettings extends FabricItemSettings {
     }
 
     @Override
-    public AItemSettings maxDamageIfAbsent(int maxDamage) {
-        return (AItemSettings) super.maxDamageIfAbsent(maxDamage);
-    }
-
-    @Override
     public AItemSettings maxDamage(int maxDamage) {
         return (AItemSettings) super.maxDamage(maxDamage);
     }
@@ -73,6 +70,16 @@ public class AItemSettings extends FabricItemSettings {
     @Override
     public AItemSettings requires(FeatureFlag... features) {
         return (AItemSettings) super.requires(features);
+    }
+
+    @Override
+    public <T> AItemSettings component(ComponentType<T> type, T value) {
+        return (AItemSettings) super.component(type, value);
+    }
+
+    @Override
+    public AItemSettings attributeModifiers(AttributeModifiersComponent modifiers) {
+        return (AItemSettings) super.attributeModifiers(modifiers);
     }
 
     public ItemGroup group() {

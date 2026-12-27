@@ -37,10 +37,10 @@ public class BedrockEntityRenderer<T extends LivingEntity & AnimatedEntity> exte
 	}
 
 	@Override
-	protected void renderLabelIfPresent(T entity, Text text, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+	protected void renderLabelIfPresent(T entity, Text text, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, float tickDelta) {
 		matrices.push();
 		matrices.translate(0, 1.5D, 0);
-		super.renderLabelIfPresent(entity, text, matrices, vertexConsumers, light);
+		super.renderLabelIfPresent(entity, text, matrices, vertexConsumers, light, tickDelta);
 		matrices.pop();
 	}
 

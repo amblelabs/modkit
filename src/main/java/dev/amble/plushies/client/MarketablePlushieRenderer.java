@@ -53,8 +53,7 @@ public class MarketablePlushieRenderer<T extends MarketablePlushieBlockEntity> e
                 matrices,
                 vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(getTexture(entity))),
                 light,
-                overlay,
-                1.0f, 1.0f, 1.0f, 1.0f
+                overlay
         );
 
         Identifier emission = entity.getEmissionTexture();
@@ -63,8 +62,7 @@ public class MarketablePlushieRenderer<T extends MarketablePlushieBlockEntity> e
                     matrices,
                     vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCullZOffset(emission)),
                     LightmapTextureManager.MAX_LIGHT_COORDINATE,
-                    overlay,
-                    1.0f, 1.0f, 1.0f, 1.0f
+                    overlay
             );
         }
 
