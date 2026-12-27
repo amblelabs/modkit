@@ -74,7 +74,7 @@ public class AmbleModelProvider extends FabricModelProvider {
     }
 
     private static Model item(String modid, String parent, TextureKey... requiredTextureKeys) {
-        return new Model(Optional.of(new Identifier(modid, "item/" + parent)), Optional.empty(), requiredTextureKeys);
+        return new Model(Optional.of(Identifier.of(modid, "item/" + parent)), Optional.empty(), requiredTextureKeys);
     }
 
     private static Model item(TextureKey... requiredTextureKeys) {
@@ -87,7 +87,7 @@ public class AmbleModelProvider extends FabricModelProvider {
     }
 
     private TextureMap createTextureMap(Item item, String modid) {
-        Identifier texture = new Identifier(modid, "item/" + getItemName(item));
+        Identifier texture = Identifier.of(modid, "item/" + getItemName(item));
         if (!(doesTextureExist(texture))) {
             texture = AmbleKit.id("item/error");
         }

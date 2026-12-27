@@ -96,11 +96,10 @@ public class MarketablePlushieBlock extends AWaterloggableBlock implements Block
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.getBlockEntity(pos) instanceof MarketablePlushieBlockEntity be)
-            return be.onUse(state, world, pos, player, hand, hit);
-
-        return super.onUse(state, world, pos, player, hand, hit);
+            return be.onUse(state, world, pos, player, hit);
+        return super.onUse(state, world, pos, player, hit);
     }
 
     @Override

@@ -30,8 +30,7 @@ public class PlushieDynamicItemRenderer implements BuiltinItemRendererRegistry.D
                     matrices,
                     vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(plushieBlock.getTexture())),
                     light,
-                    overlay,
-                    1.0f, 1.0f, 1.0f, 1.0f
+                    overlay
             );
 
             Identifier emission = plushieBlock.getEmissionTexture();
@@ -40,8 +39,7 @@ public class PlushieDynamicItemRenderer implements BuiltinItemRendererRegistry.D
                         matrices,
                         vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCullZOffset(emission)),
                         LightmapTextureManager.MAX_LIGHT_COORDINATE,
-                        overlay,
-                        1.0f, 1.0f, 1.0f, 1.0f
+                        overlay
                 );
             }
 

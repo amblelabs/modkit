@@ -3,7 +3,6 @@ package dev.amble.lib.animation.client;
 import dev.amble.lib.animation.AnimatedBlockEntity;
 import dev.amble.lib.client.bedrock.BedrockEntityModel;
 import dev.amble.lib.client.bedrock.BedrockModelReference;
-import dev.amble.lib.client.bedrock.BedrockModelRegistry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -15,7 +14,6 @@ import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
-import net.minecraft.world.LightType;
 
 @Environment(EnvType.CLIENT)
 public class BedrockBlockEntityRenderer<T extends BlockEntity & AnimatedBlockEntity> implements BlockEntityRenderer<T> {
@@ -34,24 +32,22 @@ public class BedrockBlockEntityRenderer<T extends BlockEntity & AnimatedBlockEnt
 		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180F));
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(entity.getRenderYaw()));
 
-        model.setAngles(entity, entity.getAge() + tickDelta);
+		this.model.setAngles(entity, entity.getAge() + tickDelta);
 
-		model.render(
+		this.model.render(
 				matrices,
 				vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(this.getTexture(entity))),
 				light,
-				overlay,
-				1.0f, 1.0f, 1.0f, 1.0f
+				overlay
 		);
 
 		Identifier emission = entity.getEmissionTexture();
 		if (emission != null) {
-			model.render(
+			this.model.render(
 					matrices,
 					vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCullZOffset(emission)),
 					LightmapTextureManager.MAX_LIGHT_COORDINATE,
-					overlay,
-					1.0f, 1.0f, 1.0f, 1.0f
+					overlay
 			);
 		}
 
@@ -62,7 +58,7 @@ public class BedrockBlockEntityRenderer<T extends BlockEntity & AnimatedBlockEnt
 		return entity.getTexture();
 	}
 
-    protected BedrockEntityModel<?> refreshModel(T entity) {
+	protected BedrockEntityModel<?> refreshModel(T entity) {
 		BedrockModelReference ref = entity.getModel();
 		if (ref == null) {
 			throw new IllegalStateException("BlockEntity " + entity + " does not have a BedrockModelReference");

@@ -287,7 +287,7 @@ public class BedrockAnimation {
 
 				if (provider != null) {
 					if (!provider.isSilent()) {
-						Vec3d pos = provider.getEffectPosition(MinecraftClient.getInstance().getTickDelta());
+						Vec3d pos = provider.getEffectPosition(MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false));
 						provider.getWorld().playSound(MinecraftClient.getInstance().player, pos.x, pos.y, pos.z, event, provider.getSoundCategory(), 1F, 1F);
 					}
 				} else {

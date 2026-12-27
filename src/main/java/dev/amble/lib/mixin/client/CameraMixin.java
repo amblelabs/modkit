@@ -30,7 +30,7 @@ public abstract class CameraMixin {
 	protected abstract void setPos(Vec3d pos);
 
 	@Shadow
-	protected abstract void moveBy(double x, double y, double z);
+	protected abstract void moveBy(float x, float y, float z);
 
 	@Shadow
 	public abstract float getYaw();
@@ -42,7 +42,7 @@ public abstract class CameraMixin {
 	public abstract Quaternionf getRotation();
 
 	@Shadow
-	protected abstract double clipToSpace(double desiredCameraDistance);
+	protected abstract float clipToSpace(float desiredCameraDistance);
 
 	@Inject(method="update", at=@At("TAIL"))
 	private void amble$update(BlockView area, Entity focusedEntity, boolean thirdPerson, boolean inverseView, float tickDelta, CallbackInfo ci) {
@@ -87,7 +87,7 @@ public abstract class CameraMixin {
 		Vec3d pos = position.rotateY((float)Math.toRadians(90)).multiply(-1 / 16F);
 		this.setRotation(yaw, 0);
 		// todo \/ the clipping causes the camera to break when on ground
-		this.moveBy(clipToSpace(pos.x), clipToSpace(pos.y), clipToSpace(pos.z));
+		this.moveBy(clipToSpace((float) pos.x), clipToSpace((float) pos.y), clipToSpace((float) pos.z));
 		this.setRotation(animYaw + yaw, animPitch);
 	}
 }

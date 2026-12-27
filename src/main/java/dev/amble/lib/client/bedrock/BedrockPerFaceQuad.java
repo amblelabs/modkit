@@ -34,7 +34,6 @@ public record BedrockPerFaceQuad(
                 .texture(u, v)
                 .overlay(overlay)
                 .light(light)
-                .normal(n.x(), n.y(), n.z())
-                .next();
+                .normal(n.x(), n.y(), n.z());
     }
 }

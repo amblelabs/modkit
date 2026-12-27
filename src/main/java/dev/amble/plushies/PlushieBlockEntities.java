@@ -8,13 +8,9 @@ import net.minecraft.block.entity.BlockEntityType;
 public class PlushieBlockEntities implements BlockEntityContainer {
 
     public static final BlockEntityType<MarketablePlushieBlockEntity> MARKETABLE_PLUSHIE_BLOCK_ENTITY_TYPE =
-            FabricBlockEntityTypeBuilder.create(MarketablePlushieBlockEntity::new,
-                    PlushieBlocks.getAllMarketablePlushies()
-            ).build();
+            FabricBlockEntityTypeBuilder.create(MarketablePlushieBlockEntity::new, PlushieBlocks.getAllMarketablePlushies()).build();
 
     @HasBedrockModel
     public static final BlockEntityType<GiftBoxBlockEntity> GIFT_BOX_BLOCK_ENTITY_TYPE =
-            FabricBlockEntityTypeBuilder.create(GiftBoxBlockEntity::new,
-                    PlushieBlocks.GIFT_BOX
-            ).build();
+            FabricBlockEntityTypeBuilder.create(GiftBoxBlockEntity::new, PlushieBlocks.GIFT_BOX).build();
 }

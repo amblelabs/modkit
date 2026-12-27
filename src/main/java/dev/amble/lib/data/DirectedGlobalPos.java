@@ -139,7 +139,10 @@ public class DirectedGlobalPos {
     }
 
     public NbtCompound toNbt() {
-        NbtCompound compound = NbtHelper.fromBlockPos(this.pos);
+        NbtCompound compound = new NbtCompound();
+        compound.putInt("X", this.pos.getX());
+        compound.putInt("Y", this.pos.getY());
+        compound.putInt("Z", this.pos.getZ());
         compound.putString("dimension", this.dimension.getValue().toString());
         compound.putByte("rotation", this.rotation);
 
@@ -147,9 +150,12 @@ public class DirectedGlobalPos {
     }
 
     public static DirectedGlobalPos fromNbt(NbtCompound compound) {
-        BlockPos pos = NbtHelper.toBlockPos(compound);
+        BlockPos pos = new BlockPos(
+                compound.getInt("X"),
+                compound.getInt("Y"),
+                compound.getInt("Z"));
         RegistryKey<World> dimension = RegistryKey.of(RegistryKeys.WORLD,
-                new Identifier(compound.getString("dimension")));
+                Identifier.of(compound.getString("dimension")));
 
         byte rotation = compound.getByte("rotation");
         return DirectedGlobalPos.create(dimension, pos, rotation);

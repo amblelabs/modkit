@@ -9,10 +9,12 @@ import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.MapColor;
-import net.minecraft.block.enums.Instrument;
+import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.entity.EntityType;
 import net.minecraft.item.Item;
+import net.minecraft.loot.LootTable;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.resource.featuretoggle.FeatureFlag;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.state.property.Property;
@@ -217,7 +219,7 @@ public class ABlockSettings extends FabricBlockSettings {
     }
 
     @Override
-    public ABlockSettings instrument(Instrument instrument) {
+    public ABlockSettings instrument(NoteBlockInstrument instrument) {
         return (ABlockSettings) super.instrument(instrument);
     }
 
@@ -237,7 +239,7 @@ public class ABlockSettings extends FabricBlockSettings {
     }
 
     @Override
-    public ABlockSettings drops(Identifier dropTableId) {
+    public ABlockSettings drops(RegistryKey<LootTable> dropTableId) {
         return (ABlockSettings) super.drops(dropTableId);
     }
 

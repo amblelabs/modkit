@@ -3,26 +3,30 @@ package dev.amble.lib.datagen.advancement;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricAdvancementProvider;
 import net.minecraft.advancement.Advancement;
+import net.minecraft.advancement.AdvancementCriterion;
+import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementFrame;
-import net.minecraft.advancement.criterion.CriterionConditions;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.Items;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 public class AmbleAdvancementProvider extends FabricAdvancementProvider {
 
     private final List<Builder> builders = new ArrayList<>();
 
-    public AmbleAdvancementProvider(FabricDataOutput output) {
-        super(output);
+    public AmbleAdvancementProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
+        super(output, registryLookup);
     }
 
-    public Builder create(Advancement parent, String name) {
+    public Builder create(@Nullable AdvancementEntry parent, String name) {
         Builder result = new Builder(parent, name);
         builders.add(result);
         return result;
@@ -32,7 +36,7 @@ public class AmbleAdvancementProvider extends FabricAdvancementProvider {
         return create(null, name);
     }
 
-    public Builder task(Advancement parent, String name) {
+    public Builder task(AdvancementEntry parent, String name) {
         return create(parent, name);
     }
 
@@ -40,16 +44,16 @@ public class AmbleAdvancementProvider extends FabricAdvancementProvider {
         return create(name);
     }
 
-    public Builder challenge(Advancement parent, String name) {
+    public Builder challenge(AdvancementEntry parent, String name) {
         return create(parent, name).frame(AdvancementFrame.CHALLENGE);
     }
 
-    public Builder goal(Advancement parent, String name) {
+    public Builder goal(AdvancementEntry parent, String name) {
         return create(parent, name).frame(AdvancementFrame.GOAL);
     }
 
     @Override
-    public void generateAdvancement(Consumer<Advancement> consumer) {
+    public void generateAdvancement(RegistryWrapper.WrapperLookup registryLookup, Consumer<AdvancementEntry> consumer) {
         for (Builder builder : builders) {
             consumer.accept(builder.build());
         }
@@ -68,13 +72,16 @@ public class AmbleAdvancementProvider extends FabricAdvancementProvider {
 
         private final String name;
 
-        public Builder(Advancement parent, String name) {
-            this.builder = Advancement.Builder.create().parent(parent);
+        public Builder(@Nullable AdvancementEntry parent, String name) {
+            this.builder = Advancement.Builder.create();
             this.name = name;
+
+            if (parent != null)
+                this.builder.parent(parent);
         }
 
-        public Builder condition(String name, CriterionConditions conditions) {
-            this.builder.criterion(name, conditions);
+        public Builder condition(String name, AdvancementCriterion<?> criterion) {
+            this.builder.criterion(name, criterion);
             return this;
         }
 
@@ -99,7 +106,7 @@ public class AmbleAdvancementProvider extends FabricAdvancementProvider {
         }
 
         public Builder background(String background) {
-            return background(new Identifier(AmbleAdvancementProvider.this.output.getModId(), background));
+            return background(Identifier.of(AmbleAdvancementProvider.this.output.getModId(), background));
         }
 
         public Builder silent() {
@@ -112,7 +119,7 @@ public class AmbleAdvancementProvider extends FabricAdvancementProvider {
             return this;
         }
 
-        public Advancement build() {
+        public AdvancementEntry build() {
             String modId = AmbleAdvancementProvider.this.output.getModId();
 
             return builder
@@ -120,7 +127,7 @@ public class AmbleAdvancementProvider extends FabricAdvancementProvider {
                             Text.translatable("achievement." + modId + ".title." + name),
                             Text.translatable("achievement." + modId + ".description." + name),
                             background, frame, showToast, announce, hidden)
-                    .build(advancement -> {}, modId + ":" + name);
+                    .build(Identifier.of(modId, name));
         }
     }
 }

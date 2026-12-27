@@ -3,6 +3,7 @@ package dev.amble.lib.skin;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.amble.lib.AmbleKit;
+import dev.amble.lib.skin.payload.SkinSyncPayload;
 import dev.amble.lib.util.ServerLifecycleHooks;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,6 +11,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
@@ -28,7 +30,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class SkinTracker extends HashMap<UUID, SkinData> {
-	public static final Identifier SYNC_KEY = AmbleKit.id("skin_sync");
 
 	private static SkinTracker INSTANCE;
 
@@ -40,6 +41,7 @@ public class SkinTracker extends HashMap<UUID, SkinData> {
 	}
 
 	public static void init() {
+		PayloadTypeRegistry.playS2C().register(SkinSyncPayload.ID, SkinSyncPayload.CODEC);
 		INSTANCE = new SkinTracker();
 
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -59,26 +61,21 @@ public class SkinTracker extends HashMap<UUID, SkinData> {
 
 	@Environment(EnvType.CLIENT)
 	private static void initClient() {
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			getInstance().clear();
-		});
-
-		ClientPlayNetworking.registerGlobalReceiver(SYNC_KEY, ((client, handler, buf, responseSender) -> {
-			getInstance().receive(buf);
-		}));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> getInstance().clear());
+		ClientPlayNetworking.registerGlobalReceiver(SkinSyncPayload.ID, (payload, context) -> getInstance().putAll(payload.skins()));
 	}
 
 	@Nullable
 	public SkinData putSynced(UUID id, SkinData data) {
 		SkinData previous = this.put(id, data);
-		sync(toBuf(id, data));
+		sync(new SkinSyncPayload(Map.of(id, data)));
 		return previous;
 	}
 
 	@Nullable
 	public SkinData removeSynced(UUID id) {
 		SkinData previous = this.remove(id);
-		sync(toBuf(id, SkinData.clear()));
+		sync(new SkinSyncPayload(Map.of(id, SkinData.clear())));
 		return previous;
 	}
 
@@ -115,12 +112,20 @@ public class SkinTracker extends HashMap<UUID, SkinData> {
 		return buf;
 	}
 
-	private void sync(PacketByteBuf buf) {
-		ServerLifecycleHooks.get().getPlayerManager().getPlayerList().forEach((p) -> this.sync(buf, p));
+	private void sync(SkinSyncPayload payload) {
+		ServerLifecycleHooks.get().getPlayerManager().getPlayerList().forEach(p -> this.sync(payload, p));
 	}
 
-	private void sync(PacketByteBuf buf, ServerPlayerEntity player) {
-		ServerPlayNetworking.send(player, SYNC_KEY, buf);
+	private void sync(SkinSyncPayload payload, ServerPlayerEntity player) {
+		ServerPlayNetworking.send(player, payload);
+	}
+
+	public void sync() {
+		sync(new SkinSyncPayload(Map.copyOf(this)));
+	}
+
+	public void sync(ServerPlayerEntity target) {
+		sync(new SkinSyncPayload(Map.copyOf(this)), target);
 	}
 
 	private void receive(PacketByteBuf buf) {
@@ -131,14 +136,6 @@ public class SkinTracker extends HashMap<UUID, SkinData> {
 			if (val == null) continue;
 			this.put(id, val);
 		}
-	}
-
-	public void sync() {
-		sync(toBuf());
-	}
-
-	public void sync(ServerPlayerEntity target) {
-		sync(toBuf(), target);
 	}
 
 	private static Path getSavePath(MinecraftServer server) {

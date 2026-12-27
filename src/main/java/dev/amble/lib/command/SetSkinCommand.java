@@ -49,7 +49,7 @@ public class SetSkinCommand {
 		}
 
 		SkinTracker.getInstance().removeSynced(texturable.getUuid());
-		String username = entity.getEntityName();
+		String username = entity.getNameForScoreboard();
 		context.getSource().sendFeedback(() -> Text.literal("Cleared skin of "+ username), true);
 
 		return 1;
@@ -84,7 +84,7 @@ public class SetSkinCommand {
 
 		SkinTracker.getInstance().putSynced(texturable.getUuid(), data);
 
-		String username = entity.getEntityName();
+		String username = entity.getNameForScoreboard();
 		context.getSource().sendFeedback(() -> Text.literal("Set slimness of "+ username +" to " + slim), true);
 
 		return 1;
@@ -116,7 +116,7 @@ public class SetSkinCommand {
 
 			SkinTracker.getInstance().putSynced(texturable.getUuid(), data);
 
-			String username = entity.getEntityName();
+			String username = entity.getNameForScoreboard();
 			context.getSource().sendFeedback(() -> Text.literal("Set skin of " + username + " to " + value), true);
 
 			return 1;
@@ -125,7 +125,7 @@ public class SetSkinCommand {
 		SkinData.username(value, result -> {
 			result.upload(entity.getUuid());
 
-			String username = entity.getEntityName();
+			String username = entity.getNameForScoreboard();
 			context.getSource().sendFeedback(() -> Text.literal("Set skin of " + username + " to " + value), true);
 		});
 
@@ -158,7 +158,7 @@ public class SetSkinCommand {
 
 		SkinTracker.getInstance().putSynced(texturable.getUuid(), data);
 
-		String username = entity.getEntityName();
+		String username = entity.getNameForScoreboard();
 		context.getSource().sendFeedback(() -> Text.literal("Set skin of "+ username +" to " + value), true);
 
 		return 1;
