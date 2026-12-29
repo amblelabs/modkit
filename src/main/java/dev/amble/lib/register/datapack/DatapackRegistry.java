@@ -96,7 +96,7 @@ public abstract class DatapackRegistry<T extends Identifiable> implements Regist
 
     public abstract void syncToClient(ServerPlayerEntity player);
 
-    public abstract void readFromServer(PacketByteBuf buf);
+    public abstract void readFromServer(List<T> values);
 
     @Override
     public void onCommonInit() {

@@ -61,7 +61,7 @@ public class TestBlockEntity extends ABlockEntity implements AnimatedBlockEntity
 	}
 
 	@Override
-	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 
 		this.playAnimation(new BedrockAnimationReference("test_block", "use"));
