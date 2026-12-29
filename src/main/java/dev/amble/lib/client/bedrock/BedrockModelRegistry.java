@@ -17,6 +17,7 @@ import org.apache.commons.lang3.NotImplementedException;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.List;
 
 @Environment(EnvType.CLIENT)
 public class BedrockModelRegistry extends DatapackRegistry<BedrockModel> implements SimpleSynchronousResourceReloadListener {
@@ -65,7 +66,7 @@ public class BedrockModelRegistry extends DatapackRegistry<BedrockModel> impleme
 	}
 
 	@Override
-	public void readFromServer(PacketByteBuf buf) {
+	public void readFromServer(List<BedrockModel> bedrockModels) {
 		throw new UnsupportedOperationException("Client-side only registry");
 	}
 
